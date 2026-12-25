@@ -59,3 +59,9 @@ Windows 也可以双击 `start-demo.bat` 或 `start.bat`。地址是 http://loca
 
 - 发注只是记录，不会向供应商下单；没有价格和作业天数的计算。
 - 每台机器的每个部位只记一种型番和数量，不记零件的序列号。
+
+## 许可证
+
+[GPL-3.0](LICENSE)。可以使用、修改和商用；把修改版发给别人时，要同样按 GPL-3.0 公开源代码。
+
+字体 Noto Sans JP 和 Inter 按 SIL OFL 1.1，见 `public/*-LICENSE.txt`。
