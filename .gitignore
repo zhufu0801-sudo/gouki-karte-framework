@@ -1,0 +1,4 @@
+userdata/
+userdata-demo*/
+.env
+node_modules/
