@@ -1,0 +1,77 @@
+# 打 Windows 包：里面自带 Node.js，下载的人解压后双击就能用，不用装别的。
+# 每个 PR 都会打一次，并在没有 Node.js 的 Windows 上真的双击一次；推 v 开头的标签（例如 v0.1.0）时，把包放进 Releases。
+name: 打 Windows 包
+
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  PKG: gouki-karte-windows
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 标签和 package.json 的版本要一致
+        if: startsWith(github.ref, 'refs/tags/')
+        run: if ("v$(node -p "require('./package.json').version")" -ne $env:GITHUB_REF_NAME) { throw '版本对不上' }
+      - run: npm test
+      - name: 打包
+        run: |
+          git archive --format=zip -o "$env:RUNNER_TEMP/src.zip" HEAD
+          Expand-Archive "$env:RUNNER_TEMP/src.zip" $env:PKG
+          Remove-Item -Recurse "$env:PKG/test", "$env:PKG/.github"
+          $node = Split-Path (Get-Command node).Source
+          New-Item -ItemType Directory "$env:PKG/runtime" | Out-Null
+          Copy-Item "$node/node.exe" "$env:PKG/runtime/"
+          Copy-Item "$node/LICENSE" "$env:PKG/runtime/LICENSE-nodejs.txt"
+          7z a -tzip -mx=7 "$env:PKG.zip" $env:PKG | Select-Object -Last 3
+          if ($LASTEXITCODE) { throw '压缩失败' }
+          "$((Get-Item "$env:PKG.zip").Length / 1MB) MB"
+      - name: 当一次下载的人：解压到带空格和日文的桌面文件夹，没有 Node.js，双击
+        run: |
+          $desk = "$env:RUNNER_TEMP/デスクトップ 测试 (1)"
+          Expand-Archive "$env:PKG.zip" $desk
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          if (Get-Command node -ErrorAction SilentlyContinue) { throw '这台机器上还有 node，测不准' }
+          Start-Process -FilePath "$desk/$env:PKG/start-demo.bat"
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 1
+            try { $r = Invoke-WebRequest "http://localhost:8701/" -TimeoutSec 5; if ($r.StatusCode -eq 200 -and $r.Content -match '号機カルテ') { $ok = $true; break } } catch { }
+          }
+          if (-not $ok) { throw '双击以后 60 秒内网页没有打开' }
+          "双击后约 $i 秒打开"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PKG }}
+          path: ${{ env.PKG }}.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.PKG }}
+      - run: gh release create "$GITHUB_REF_NAME" "$PKG.zip" --title "号機カルテ $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
