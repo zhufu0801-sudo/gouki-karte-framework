@@ -1,10 +1,22 @@
-# 号機カルテ（框架）
+# 号機カルテ
 
-按机器编号（号機）记录每一台出货机器现在装着什么零件，并据此计算：升级要换哪些、缺哪些、哪天能齐。界面是日语，使用说明有日语和中文。
+**简体中文** ｜ [日本語](README.ja.md) ｜ [English](README.en.md)
 
-这个仓库只有框架：程序、界面、测试，以及少量用脚本生成的虚构占位数据（5 台机器、27 种零件）。不含任何真实的公司、机型、客户或库存资料。
+给每一台卖出去的机器建一份「病历」：现在装着什么零件、什么时候换过，升级要换哪些、缺哪些、哪天能齐。界面是日语，使用说明有日语和中文。
 
 ![号機カルテ的机器页面（虚构数据）](docs/screenshot.png)
+
+## 下载就能用（Windows）
+
+1. 下载 **[gouki-karte-windows.zip](https://github.com/zhufu0801-sudo/gouki-karte-framework/releases/latest/download/gouki-karte-windows.zip)**，右键点它，选「全部解压缩」。
+2. 打开解压出来的文件夹，双击 `start-demo.bat`。不用另外装软件。
+3. 浏览器会自动打开，已经登录好了。里面是编好的 5 台机器，随便点，不会影响别的东西。
+
+第一次双击时，Windows 可能弹出蓝色的提示：点「更多信息」，再点「仍要运行」。公司电脑不让运行的，请找管电脑的人。不用了就关掉那个黑色的窗口。
+
+旧版本在 [Releases](https://github.com/zhufu0801-sudo/gouki-karte-framework/releases)。那里的 Source code 是给写程序的人看的，只想用的话不用下。
+
+**Mac、Linux，或想从源代码启动**：看下面的「从源代码启动」。
 
 ## 有什么用
 
@@ -16,15 +28,9 @@
 
 **给谁用**：生产或销售设备，并负责售后、改造和备件的公司。
 
-## 日本語
+## 里面有什么、没有什么
 
-**号機カルテは、出荷した機械を一台ずつ「カルテ」のように管理するシステムです。** 同じ機種でも、部品交換や改造を重ねると中身は一台ごとに変わります。出荷時の部品表だけでは、部品の手配を間違えることがあります。
-
-- 号機を選ぶと、今付いている部品、交換の履歴、出荷時との違いが分かります。
-- アップグレードに必要な部品、足りない部品、最短でそろう日を計算します。
-- 交換を登録すると、履歴と在庫が同時に更新されます。
-
-設備を製造、販売し、保守や改造も行う会社向けです。このリポジトリは骨組みだけで、データはすべて架空です。
+这个仓库是框架：程序、界面、测试，和用脚本生成的虚构数据（5 台机器、27 种零件）。不含任何真实的公司、机型、客户或库存资料。
 
 ## 功能
 
@@ -34,14 +40,16 @@
 - 三种权限（閲覧、業務、管理者）、CSV 导入导出、每日自动备份
 - 给其他系统用的接口，例如 [故障診断ナビ](https://github.com/zhufu0801-sudo/shindan-navi-framework)
 
-## 启动
+## 从源代码启动
 
 需要 [Node.js](https://nodejs.org/) 22.16 以上，没有其他依赖。
 
+    git clone https://github.com/zhufu0801-sudo/gouki-karte-framework
+    cd gouki-karte-framework
     node server.js --demo --open    # 试用：虚构占位数据，自动以管理员登录，只能在本机打开
     node server.js --open           # 正式：第一次打开时建管理员，可以从空白开始
 
-Windows 也可以双击 `start-demo.bat` 或 `start.bat`。地址是 http://localhost:8701/ 。
+Windows 也可以双击 `start-demo.bat`（试用）或 `start.bat`（正式），Mac 用 `start.command`。地址是 http://localhost:8701/ 。
 
 试用时想换权限：退出登录后用 `staff` 或 `viewer`，密码都是 `demo-pass-2027`。
 
@@ -81,6 +89,10 @@ Windows 也可以双击 `start-demo.bat` 或 `start.bat`。地址是 http://loca
 
 - 发注只是记录，不会向供应商下单；没有价格和作业天数的计算。
 - 每台机器的每个部位只记一种型番和数量，不记零件的序列号。
+
+## 出了问题
+
+先在 [Issues](https://github.com/zhufu0801-sudo/gouki-karte-framework/issues?q=is%3Aissue) 里搜一下有没有一样的；没有就新建一条，按里面的格子写：发生了什么、怎么做会出现、用的什么电脑。请不要写客户名、电话和密钥。
 
 ## 许可证
 
