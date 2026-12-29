@@ -59,6 +59,24 @@ Data entry order, API and settings are described in the [Chinese README](README.
 
 Search the [Issues](https://github.com/zhufu0801-sudo/gouki-karte-framework/issues?q=is%3Aissue) first. If it is not there, open a new one and say what happened, how to reproduce it and what computer you use. Leave out customer names, phone numbers and keys.
 
+## Questions and answers
+
+### How is this different from a parts list (BOM)?
+
+A BOM says what a model should contain when it ships. This records what each individual machine contains now and when parts were replaced.
+
+### Does it order from suppliers automatically?
+
+No. Orders are records, used to work out when all the parts will have arrived.
+
+### Where is the data kept?
+
+In an SQLite file on your own computer or server, backed up automatically every day. Unless you turn on AI reading of repair reports, no internet connection is needed.
+
+### Is it free, and can I use it commercially?
+
+Yes to both. The license is GPL-3.0: if you give a modified version to others, you must publish its source too.
+
 ## License
 
 [GPL-3.0](LICENSE). You may use, modify and sell it. If you distribute a modified version, publish its source under GPL-3.0 too.
