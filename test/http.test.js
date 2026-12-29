@@ -74,7 +74,7 @@ test('終了：予定した自動バックアップは動かず、進行中の�
 test('試用版：開くだけでログインでき、ほかのホスト名は断る。正式版は自動ログインしない', async t => {
   const start = async demo => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'karte-')), app = createApp({ dataDir: dir, demo }); await app.prepareDemo(); await app.prepareDemo(); await new Promise(r => app.server.listen(0, '127.0.0.1', r)); t.after(async () => { await app.close(); fs.rmSync(dir, { recursive: true }); }); return 'http://127.0.0.1:' + app.server.address().port; };
   const d = await start(true), r = await fetch(d + '/api/me'), ck = r.headers.get('set-cookie').split(';')[0]; A.equal((await r.json()).user.role, 'admin');
-  const data = await (await fetch(d + '/api/data', { headers: { cookie: ck } })).json(); A.equal(data.machines.length, 5); A.match(data.notice, /架空/); A.equal((await fetch(d + '/api/data')).status, 401);
+  const data = await (await fetch(d + '/api/data', { headers: { cookie: ck } })).json(); A.equal(data.machines.length, 5); A.match(data.notice, /架空/); A.equal(data.zhizhuUrl, '', '知筑へのリンクは ZHIZHU_URL を書いたときだけ'); A.equal((await fetch(d + '/api/data')).status, 401);
   A.equal((await fetch(d + '/api/v1/installed', { headers: { authorization: 'Bearer ' + DEMO.token } })).status, 200);
   const code = await new Promise(ok => http.get(d + '/api/me', { headers: { host: 'evil.example' } }, x => { x.resume(); ok(x.statusCode); })); A.equal(code, 403);
   const n = await start(false), m = await fetch(n + '/api/me'); A.deepEqual(await m.json(), { user: null, setup: true, demo: false }); A.equal(m.headers.get('set-cookie'), null); A.equal((await fetch(n + '/api/v1/installed', { headers: { authorization: 'Bearer ' + DEMO.token } })).status, 401);
